@@ -1,7 +1,7 @@
 // Офлайн: всё приложение кладётся в кэш при первом открытии. Новая версия — новое имя кэша.
-const CACHE = 'shpion-1.7.0';
+const CACHE = 'shpion-1.7.1';
 const FILES = [
-  './', 'index.html', 'app.css?v=1.7.0', 'packs.js?v=1.7.0', 'logic.js?v=1.7.0', 'app.js?v=1.7.0', 'manifest.webmanifest',
+  './', 'index.html', 'app.css?v=1.7.1', 'packs.js?v=1.7.1', 'en.js?v=1.7.1', 'logic.js?v=1.7.1', 'app.js?v=1.7.1', 'manifest.webmanifest',
   'fonts/dela.ttf', 'fonts/cond.ttf', 'fonts/body.ttf', 'fonts/body_b.ttf', 'fonts/mono.ttf',
   'icons/apple-touch-icon.png', 'icons/icon-192.png', 'icons/icon-512.png',
 ];

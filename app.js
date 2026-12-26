@@ -3,7 +3,7 @@
 (function () {
   'use strict';
   const { Game, Round, WordPool, Packs, secure, JRandom, javaHash } = window.Shpion;
-  const VERSION = '1.7';
+  const VERSION = '1.7.1';
 
   // ================= палитра и помощники =================
   const C = {
@@ -386,6 +386,15 @@
     }
     return min;
   }
+  /** Перевод места мелко под русским названием (Тимур, 26.12.2026). null — выключено в настройках. */
+  function translation(place, color) {
+    if (!Store.english()) return null;
+    const t = place == null ? 'Unknown' : (window.PLACE_EN || {})[place];
+    if (!t) return null;
+    const e = el('div', 'en', t);
+    e.lang = 'en'; e.style.color = rgba(color, .8);
+    return e;
+  }
   const cardTextWidth = () => Math.min(window.innerWidth, 600) - 40 - 40 - 10;
 
   // ================= сканер отпечатка (PrintView) =================
@@ -556,6 +565,8 @@
       readyPacks: () => new Set(ready),
       packs: () => Packs.parse(s.packs == null ? Packs.DEFAULT : s.packs, ready),
       savePacks(ids) { s.packs = Packs.format(ids); save(); },
+      english: () => s.english === true,
+      saveEnglish(v) { s.english = !!v; save(); },
       flag: k => !!(s.flags && s.flags[k]),
       setFlag(k) { s.flags = s.flags || {}; s.flags[k] = true; save(); },
       pool() {
@@ -783,6 +794,12 @@
     const loc = el('div');
     styleLocation(loc, locText, C.GREEN, cardTextWidth());
     card.appendChild(loc);
+    const en = translation(place, C.GREEN);
+    if (en) {
+      card.appendChild(en);
+      // появляется, когда русское название допечаталось
+      en.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, delay: 520 + 42 * locText.length + 120, fill: 'backwards' });
+    }
     card.appendChild(dashed());
     card.appendChild(mono('задача', 11.5, C.TEXT2));
     card.appendChild(space(8));
@@ -867,6 +884,8 @@
     const loc = el('div', null, locText);
     styleLocation(loc, locText, C.GREEN, cardTextWidth());
     card.appendChild(loc);
+    const en = round.word == null ? null : translation(round.word, C.GREEN);
+    if (en) card.appendChild(en);
     card.appendChild(dashed());
     const k = round.spyCount();
     card.appendChild(mono(k === 1 ? 'шпион' : 'шпионы', 11.5, C.TEXT2));
@@ -893,6 +912,8 @@
       const sText = up(round.spyWord), sl = el('div', null, sText);
       styleLocation(sl, sText, C.RED, cardTextWidth());
       card.appendChild(sl);
+      const sen = translation(round.spyWord, C.RED);
+      if (sen) card.appendChild(sen);
     }
     card.appendChild(space(10));
     card.appendChild(body(caption, 15, C.TEXT2));
@@ -1146,6 +1167,20 @@
     col.appendChild(modeTile(Game.PODSTAVA, 'ПОДСТАВА', 'У шпиона другое место из той же темы, и он уверен, что он агент. Вычислить его сложнее.'));
     col.appendChild(space(26));
 
+    col.appendChild(shead('перевод'));
+    const enTile = el('div', 'tile'), enCheck = Check();
+    enTile.appendChild(row(enCheck, el('div', 'tt', 'АНГЛИЙСКИЙ')));
+    enTile.appendChild(el('div', 'td', 'Под названием места мелко написан перевод: «Больница» — Hospital.'));
+    enTile.update = () => { const on = Store.english(); enTile.classList.toggle('on', on); enCheck.setOn(on); };
+    onTap(enTile, () => {
+      Store.saveEnglish(!Store.english());
+      enTile.update();
+      if (Store.english()) enTile.animate([{ transform: 'scale(.96)' }, { transform: 'scale(1)' }], { duration: 260, easing: EASE.over2 });
+    });
+    enTile.update();
+    col.appendChild(enTile);
+    col.appendChild(space(26));
+
     const chip = el('button', 'chip', 'ВСЕ');
     const packTiles = [];
     const setPacks = next => {
@@ -1227,7 +1262,15 @@
     showSetup();
     const bootEl = document.getElementById('boot');
     if (bootEl) { bootEl.style.opacity = '0'; setTimeout(() => bootEl.remove(), 350); }
-    if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+    if ('serviceWorker' in navigator && location.protocol === 'https:') {
+      // вышло обновление: на главном экране перезапускаемся сразу, посреди раунда — нет
+      const had = !!navigator.serviceWorker.controller;
+      let done = false;
+      navigator.serviceWorker.addEventListener('controllerchange', () => {
+        if (had && !done && screen === SETUP && !overlay) { done = true; location.reload(); }
+      });
+      navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(() => {});
+    }
   }
   window.ShpionApp = { version: VERSION, show: { setup: () => showSetup(), settings: () => showSettings(), howto: () => showHowTo() } };
   boot();

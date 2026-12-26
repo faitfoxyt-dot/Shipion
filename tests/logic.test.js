@@ -18,4 +18,6 @@ t('decoy same section', () => { const txt = texts.mix; const secs = WordPool.par
 t('decoy short cd', () => { const p = new WordPool(['a','b'], new Map([['a','x'],['b','x']]), new Map(), WordPool.DEFAULT_COOLDOWN); const now = 100 * WordPool.DAY; p.next(now, { nextInt: () => 0 }); p.decoy('a', now, secure); assert.ok(!p.isFresh('b', now + 6 * WordPool.DAY)); assert.ok(p.isFresh('b', now + 7 * WordPool.DAY)); });
 t('packs toggle', () => { const ready = new Set(Packs.ALL.map(p => p.id)); let c = Packs.parse('mix', ready); assert.deepStrictEqual([...Packs.toggle(c, 'mix')], ['mix']); c = Packs.all(ready, c); assert.ok(Packs.isAll(ready, c)); assert.strictEqual(Packs.parse('zzz', ready).has('mix'), true); });
 t('round check', () => { const r = new Round(1, 5, [true,false,true,false,false], 'A', 'B'); assert.strictEqual(r.placeOf(0), 'B'); assert.strictEqual(r.check(0), true); assert.strictEqual(r.spiesLeft(), 1); });
+require('../en.js');
+t('у каждого места есть перевод', () => { const en = globalThis.PLACE_EN, all = Packs.ALL.flatMap(p => WordPool.parseBank(texts[p.id])); assert.deepStrictEqual(all.filter(w => !en[w]), []); assert.deepStrictEqual(Object.keys(en).filter(w => !all.includes(w)), []); assert.strictEqual(new Set(Object.values(en)).size, all.length); });
 console.log('ok', n, 'tests');

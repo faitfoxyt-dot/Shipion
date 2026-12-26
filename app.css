@@ -147,6 +147,9 @@ button { font: inherit; color: inherit; background: none; border: 0; outline: no
 .loc .cur.blink { animation: blink .76s steps(1) infinite; }
 @keyframes blink { 0% { opacity: 1; } 50% { opacity: 0; } }
 
+/* перевод места */
+.en { font-family: "Body", sans-serif; font-size: 19px; line-height: 1.25; margin-top: 6px; }
+
 /* затемнение и карточка поверх */
 .overlay { position: fixed; inset: 0; background: rgba(0, 0, 0, .9); display: flex; align-items: center; justify-content: center; padding: var(--st) calc(20px + var(--sr)) var(--sb) calc(20px + var(--sl)); z-index: 20; }
 .overlay > .card { width: 100%; max-height: calc(100% - 20px); overflow-y: auto; scrollbar-width: none; }
